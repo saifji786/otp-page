@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mobile OTP Verification</title>
+
+<style>
+  body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#020617;
+    font-family:Arial, sans-serif;
+  }
+
+  .box{
+    width:340px;
+    background:#020617;
+    padding:25px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 0 25px #38bdf8;
+  }
+
+  h2{
+    color:#38bdf8;
+    margin-bottom:10px;
+  }
+
+  input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:none;
+    border-radius:6px;
+    outline:none;
+    font-size:16px;
+    text-align:center;
+  }
+
+  button{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    border:none;
+    border-radius:6px;
+    background:#38bdf8;
+    font-weight:bold;
+    cursor:pointer;
+  }
+
+  button:hover{
+    background:#0ea5e9;
+  }
+
+  #otpBox{
+    display:none;
+  }
+
+  #hiddenOtp{
+    letter-spacing:6px;
+    font-size:18px;
+    color:#22c55e;
+  }
+
+  #timer{
+    color:#facc15;
+    margin:6px 0;
+  }
+
+  #msg{
+    margin-top:10px;
+    font-weight:bold;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Mobile OTP</h2>
+
+  <input type="tel" id="mobile" placeholder="Enter Mobile Number" maxlength="10">
+
+  <button onclick="sendOTP()">Send OTP</button>
+
+  <div id="otpBox">
+    <p id="hiddenOtp">**</p>
+
+    <input type="text" id="userOtp" placeholder="Enter OTP" maxlength="6">
+
+    <p id="timer">⏳ 30 sec</p>
+
+    <button onclick="verifyOTP()">Verify OTP</button>
+    <button onclick="resendOTP()">Resend OTP</button>
+  </div>
+
+  <p id="msg"></p>
+</div>
+
+<script>
+  let generatedOTP = "";
+  let timeLeft = 30;
+  let timer;
+
+  function sendOTP(){
+    let mobile = document.getElementById("mobile").value;
+
+    if(mobile.length !== 10){
+      showMsg("❌ Enter valid 10 digit number","red");
+      return;
+    }
+
+    generateOTP();
+    document.getElementById("otpBox").style.display = "block";
+    showMsg("📩 OTP sent to +91 " + mobile, "#22c55e");
+  }
+
+  function generateOTP(){
+    generatedOTP = "";
+    timeLeft = 30;
+
+    for(let i=0;i<6;i++){
+      generatedOTP += Math.floor(Math.random()*10);
+    }
+
+    // console me real OTP (testing ke liye)
+    console.log("OTP:", generatedOTP);
+
+    startTimer();
+  }
+
+  function verifyOTP(){
+    let userOtp = document.getElementById("userOtp").value;
+
+    if(timeLeft <= 0){
+      showMsg("⛔ OTP Expired","red");
+      return;
+    }
+
+    if(userOtp === generatedOTP){
+      showMsg("✅ OTP Verified Successfully","#22c55e");
+      clearInterval(timer);
+    } else {
+      showMsg("❌ Wrong OTP","red");
+    }
+  }
+
+  function resendOTP(){
+    generateOTP();
+    showMsg("🔁 OTP Resent","#22c55e");
+  }
+
+  function startTimer(){
+    clearInterval(timer);
+    document.getElementById("timer").innerText = "⏳ 30 sec";
+
+    timer = setInterval(()=>{
+      timeLeft--;
+      document.getElementById("timer").innerText = "⏳ " + timeLeft + " sec";
+
+      if(timeLeft <= 0){
+        clearInterval(timer);
+        document.getElementById("timer").innerText = "⛔ OTP Expired";
+      }
+    },1000);
+  }
+
+  function showMsg(text,color){
+    let msg = document.getElementById("msg");
+    msg.innerText = text;
+    msg.style.color = color;
+  }
+</script>
+function otpgen (num) {
+    let otp = "";
+
+    for(let i =0; i<num; i++){ 
+        otp+=Math.floor(Math.random()*10)
+    }
+    return otp;
+}
+
+console.log(otpgen(5))
+
+</body>
+</html>
